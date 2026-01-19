@@ -118,9 +118,9 @@ static void wx8joy_work(struct work_struct *work)
 			 msecs_to_jiffies(WX8JOY_INTERVAL_MS));
 }
 
-static ssize_t wx8joy_store_key_type(struct device *dev,
-				     struct device_attribute *attr,
-				     const char *buf, size_t count)
+static ssize_t key_type_store(struct device *dev,
+			      struct device_attribute *attr,
+			      const char *buf, size_t count)
 {
 	struct wx8joy_device *wx8joy = dev_get_drvdata(dev);
 	unsigned long val;
@@ -133,8 +133,8 @@ static ssize_t wx8joy_store_key_type(struct device *dev,
 	return count;
 }
 
-static ssize_t wx8joy_show_key_type(struct device *dev,
-				    struct device_attribute *attr, char *buf)
+static ssize_t key_type_show(struct device *dev,
+			     struct device_attribute *attr, char *buf)
 {
 	struct wx8joy_device *wx8joy = dev_get_drvdata(dev);
 
@@ -213,7 +213,7 @@ static int wx8joy_probe(struct i2c_client *client)
 		input_set_capability(wx8joy->input_dev, EV_KEY,
 				     wx8joy->keys[idx]);
 
-	ret = devm_input_register_device(dev, wx8joy->input_dev);
+	ret = input_register_device(wx8joy->input_dev);
 	if (ret)
 		return ret;
 
