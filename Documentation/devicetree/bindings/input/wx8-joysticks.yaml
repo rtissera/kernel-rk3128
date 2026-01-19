@@ -1,0 +1,63 @@
+# SPDX-License-Identifier: (GPL-2.0 OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/input/wx8-joysticks.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: WX8 I2C joysticks
+
+description: >
+  I2C-attached analog joystick module used on some RK3128-based handhelds.
+  The driver reports axes directly or maps them to key events.
+
+allOf:
+  - $ref: /schemas/i2c/i2c-device.yaml#
+  - $ref: input.yaml#
+
+properties:
+  compatible:
+    enum:
+      - wx8-joysticks
+      - wx8joy
+
+  reg:
+    maxItems: 1
+
+  axes:
+    $ref: /schemas/types.yaml#/definitions/uint32-array
+    minItems: 1
+    maxItems: 4
+    description: >
+      List of ABS_* input event codes for each axis.
+
+  keys:
+    $ref: /schemas/types.yaml#/definitions/uint32-array
+    minItems: 2
+    maxItems: 8
+    description: >
+      List of KEY_* input event codes used for key emulation. Two entries
+      are required per axis, in the order negative then positive direction.
+
+required:
+  - compatible
+  - reg
+  - axes
+  - keys
+
+additionalProperties: false
+
+examples:
+  - |
+    #include <dt-bindings/input/input.h>
+
+    i2c0 {
+        #address-cells = <1>;
+        #size-cells = <0>;
+
+        joystick@4c {
+            compatible = "wx8-joysticks";
+            reg = <0x4c>;
+            axes = <ABS_Z ABS_RZ ABS_X ABS_Y>;
+            keys = <KEY_A KEY_X KEY_B KEY_Y KEY_LEFT KEY_RIGHT KEY_UP KEY_DOWN>;
+        };
+    };

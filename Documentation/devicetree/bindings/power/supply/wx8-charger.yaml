@@ -1,0 +1,106 @@
+# SPDX-License-Identifier: (GPL-2.0 OR BSD-2-Clause)
+%YAML 1.2
+---
+$id: http://devicetree.org/schemas/power/supply/wx8-charger.yaml#
+$schema: http://devicetree.org/meta-schemas/core.yaml#
+
+title: WX8 charger and power management
+
+description: >
+  The WX8 power management block combines a standalone linear charger with
+  GPIO-controlled power switching and ADC-based battery voltage monitoring.
+
+allOf:
+  - $ref: /schemas/pinctrl/pinctrl-consumer.yaml#
+
+properties:
+  compatible:
+    const: wx8-charger
+
+  dc-det-gpios:
+    maxItems: 1
+    description: GPIO indicating DC input presence.
+
+  charging-gpios:
+    maxItems: 1
+    description: GPIO indicating charger status (/CHRG from TP4056).
+
+  usb2sys-gpios:
+    maxItems: 1
+    description: GPIO controlling the USB-to-system power switch.
+
+  boost2usb-gpios:
+    maxItems: 1
+    description: GPIO controlling the boost-to-USB power switch.
+
+  io-channels:
+    maxItems: 1
+    description: ADC channel used for battery voltage measurement.
+
+  ref-voltage:
+    $ref: /schemas/types.yaml#/definitions/uint32
+    description: ADC reference voltage in millivolts.
+
+  voltage-divider:
+    $ref: /schemas/types.yaml#/definitions/uint32-array
+    minItems: 2
+    maxItems: 2
+    description: Voltage divider resistor values (upper, lower).
+
+  discharge-table:
+    $ref: /schemas/types.yaml#/definitions/uint32-array
+    minItems: 2
+    maxItems: 32
+    description: Discharge voltage table in millivolts.
+
+  charge-table:
+    $ref: /schemas/types.yaml#/definitions/uint32-array
+    minItems: 2
+    maxItems: 32
+    description: Charge voltage table in millivolts.
+
+  design-capacity:
+    $ref: /schemas/types.yaml#/definitions/uint32
+    description: Battery design capacity in mAh.
+
+  extcon:
+    $ref: /schemas/types.yaml#/definitions/phandle
+    maxItems: 1
+    description: Extcon provider for USB host state.
+
+required:
+  - compatible
+  - dc-det-gpios
+  - charging-gpios
+  - usb2sys-gpios
+  - boost2usb-gpios
+  - io-channels
+  - ref-voltage
+  - voltage-divider
+  - discharge-table
+  - charge-table
+  - design-capacity
+  - extcon
+
+additionalProperties: false
+
+examples:
+  - |
+    #include <dt-bindings/gpio/gpio.h>
+
+    power-supply {
+        compatible = "wx8-charger";
+        dc-det-gpios = <&gpio0 0x11 GPIO_ACTIVE_HIGH>;
+        charging-gpios = <&gpio3 0x1a GPIO_ACTIVE_LOW>;
+        usb2sys-gpios = <&gpio3 0x15 GPIO_ACTIVE_LOW>;
+        boost2usb-gpios = <&gpio1 0x09 GPIO_ACTIVE_HIGH>;
+        io-channels = <&saradc 2>;
+        ref-voltage = <3300>;
+        voltage-divider = <200 200>;
+        discharge-table = <3500 3586 3636 3663 3724 3744 3760 3773 3772
+                           3794 3806 3854 3897 3949 3986 4035 4075 4118 4150>;
+        charge-table = <3600 3900 3928 3965 3994 4015 4023 4045 4059 4096
+                        4133 4171 4250>;
+        design-capacity = <3000>;
+        extcon = <&usb2phy>;
+    };
